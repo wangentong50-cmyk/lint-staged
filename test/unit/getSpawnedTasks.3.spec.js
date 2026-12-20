@@ -25,6 +25,17 @@ describe('chunkFilesForCommand', () => {
     ])
   })
 
+  it('accounts for quotes around file paths with whitespace when chunking', async ({ expect }) => {
+    const files = ['a b.js', 'c d.js']
+
+    // Unquoted, `lint a b.js c d.js` is 18 characters and would fit in 19,
+    // but the spawned command quotes both paths, making it 22 characters.
+    await expect(chunkFilesForCommand('lint', files, 19)).resolves.toEqual([
+      { command: 'lint', files: ['a b.js'] },
+      { command: 'lint', files: ['c d.js'] },
+    ])
+  })
+
   it('reevaluates async function commands for each chunk', async ({ expect }) => {
     const files = ['a.js', 'b.js', 'c.js', 'd.js', 'e.js']
     const command = vi.fn(async (chunk) => `lint ${chunk.join(' ')}`)
